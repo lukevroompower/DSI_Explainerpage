@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vroom Power — Three Paths for the Same Sun</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+  :root{
+    --navy: #1B3A8C;
+    --navy-deep: #10245c;
+    --orange: #F4511E;
+    --orange-light: #F7941D;
+    --slate: #64748B;
+    --slate-light: #C7CDD6;
+    --waste: #D6473F;
+    --good: #1D9E75;
+    --wifi: #2F6FEB;
+    --bg: #FAFAF8;
+    --panel-bg: #FFFFFF;
+    --ink: #14141A;
+    --ink-soft: #5B5F6B;
+    --line: #E4E4E0;
+    --radius: 14px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    letter-spacing:0.01em;
+    margin:0;
+  }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  .eyebrow{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:600;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--orange);
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    background:linear-gradient(180deg,var(--navy-deep) 0%, var(--navy) 62%, #234099 100%);
+    color:#fff;
+    padding:44px 24px 0;
+    overflow:hidden;
+  }
+  .hero-inner{ max-width:1200px; margin:0 auto; }
+  .hero h1{
+    font-size:clamp(30px,5vw,54px);
+    line-height:1.02;
+    margin:14px 0 10px;
+  }
+  .hero h1 span{ color:var(--orange-light); }
+  .hero p.lede{
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    color:#C9D3EE;
+    max-width:560px;
+    line-height:1.55;
+    margin:0 0 28px;
+  }
+
+  /* sky / orbit control */
+  .sky{
+    position:relative;
+    height:190px;
+    margin:0 -24px;
+    border-top:1px solid rgba(255,255,255,0.12);
+    background:
+      radial-gradient(ellipse 700px 300px at 50% 130%, rgba(247,148,29,0.10), transparent 70%);
+    overflow:hidden;
+    touch-action:none;
+  }
+  .sky svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .horizon-fill{ fill: rgba(0,0,0,0.18); }
+  .stars circle{ fill:#fff; opacity:0.5; }
+  .orbit-track{ fill:none; stroke:rgba(255,255,255,0.18); stroke-width:1.5; stroke-dasharray:2 6; }
+  .sun-body{ fill:var(--orange-light); filter:drop-shadow(0 0 14px rgba(247,148,29,0.85)); cursor:grab; }
+  .moon-body{ fill:#E7ECFB; filter:drop-shadow(0 0 10px rgba(231,236,251,0.6)); cursor:grab; }
+  .sun-rays line{ stroke:var(--orange-light); stroke-width:2; stroke-linecap:round; opacity:0.75; }
+
+  .time-readout{
+    position:absolute; top:12px; left:16px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px; color:#EAF0FF;
+    background:rgba(0,0,0,0.22);
+    border-radius:20px; padding:5px 12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .time-readout .dot{ width:6px; height:6px; border-radius:50%; background:var(--orange-light); }
+
+  .controls-bar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+    padding:16px 0 26px;
+  }
+  .btn{
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:13px;
+    letter-spacing:0.03em; text-transform:uppercase;
+    border:1px solid rgba(255,255,255,0.28);
+    background:rgba(255,255,255,0.06);
+    color:#fff; padding:9px 16px; border-radius:999px;
+    cursor:pointer; transition:background .15s, border-color .15s;
+    display:flex; align-items:center; gap:7px;
+  }
+  .btn:hover{ background:rgba(255,255,255,0.14); }
+  .btn.active{ background:var(--orange); border-color:var(--orange); }
+  .btn svg{ width:14px; height:14px; }
+
+  .toggle-pill{
+    display:flex; align-items:center; gap:8px;
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:13px;
+    letter-spacing:0.03em; text-transform:uppercase; color:#fff;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.28);
+    padding:7px 14px 7px 8px; border-radius:999px;
+  }
+  .switch{
+    position:relative; width:34px; height:19px; border-radius:999px;
+    background:rgba(255,255,255,0.3); cursor:pointer; flex-shrink:0;
+    transition:background .18s;
+  }
+  .switch::after{
+    content:''; position:absolute; top:2px; left:2px; width:15px; height:15px;
+    border-radius:50%; background:#fff; transition:transform .18s;
+  }
+  .switch.on{ background:var(--orange); }
+  .switch.on::after{ transform:translateX(15px); }
+
+  .hero-scrim{ height:34px; background:linear-gradient(180deg, transparent, var(--bg)); margin-top:6px; }
+
+  /* ---------- LANES ---------- */
+  .wrap{ max-width:1200px; margin:0 auto; padding:0 24px 80px; }
+  .lane{
+    background:var(--panel-bg);
+    border:1px solid var(--line);
+    border-radius:20px;
+    margin-top:22px;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(20,20,26,0.03);
+  }
+  .lane-head{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+    padding:24px 28px 16px;
+    flex-wrap:wrap;
+  }
+  .lane-head .num{
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:13px;
+    color:var(--slate); letter-spacing:0.12em;
+  }
+  .lane-head h2{ font-size:26px; margin:2px 0 4px; }
+  .lane-head p{ margin:0; font-size:14.5px; color:var(--ink-soft); max-width:520px; line-height:1.55; }
+  .lane-metric{
+    text-align:right; flex-shrink:0;
+  }
+  .lane-metric .figure{
+    font-family:'JetBrains Mono',monospace; font-weight:600; font-size:28px;
+  }
+  .lane-metric .figure.loss{ color:var(--waste); }
+  .lane-metric .figure.good{ color:var(--good); }
+  .lane-metric .cap{ font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.08em; }
+
+  .lane-canvas-wrap{ padding:4px 10px 14px; }
+  .lane svg.diagram{ width:100%; height:auto; display:block; }
+
+  .node-label{ font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:16px; fill:var(--ink); }
+  .node-sub{ font-family:'JetBrains Mono',monospace; font-size:12.5px; fill:var(--ink-soft); }
+  .edge-main{ stroke:var(--slate-light); stroke-width:4; fill:none; }
+  .edge-feedback{ stroke:var(--navy); stroke-width:2.5; fill:none; stroke-dasharray:7 6; opacity:0.85; }
+  .badge{ font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:12px; fill:#fff; }
+  @keyframes wifiPulse{ 0%,100%{opacity:0.15;} 50%{opacity:1;} }
+  .wifi-flash{ animation: wifiPulse 1.3s ease-in-out infinite; }
+
+  .lane-footnote{
+    display:flex; gap:20px; flex-wrap:wrap;
+    padding:12px 28px 22px; font-size:13.5px; color:var(--ink-soft);
+    border-top:1px solid var(--line);
+  }
+  .lane-footnote b{ color:var(--ink); }
+
+  .legend-row{
+    display:flex; gap:22px; flex-wrap:wrap; margin-top:22px; padding:0 2px;
+    font-size:13px; color:var(--ink-soft);
+  }
+  .legend-row span{ display:inline-flex; align-items:center; gap:7px; }
+  .legend-row i{ width:16px; height:3px; border-radius:2px; display:inline-block; }
+  .legend-row i.dash{ background:none; border-top:2.5px dashed var(--navy); height:0; }
+
+  /* ---------- FOOTER ---------- */
+  .summary{
+    background:#fff; border:1px solid var(--line); border-radius:20px;
+    padding:30px 28px; margin-top:36px;
+    display:flex; gap:36px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  }
+  .summary-stats{ display:flex; gap:34px; flex-wrap:wrap; }
+  .summary-stats .stat .figure{ font-family:'JetBrains Mono',monospace; font-weight:600; font-size:28px; }
+  .summary-stats .stat .cap{ font-size:12px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px; }
+  .tagline{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:22px; color:var(--navy); max-width:360px; line-height:1.2; }
+  .tagline .accent{ color:var(--orange); }
+
+  footer.foot{
+    text-align:center; padding:26px; font-size:12px; color:var(--ink-soft);
+  }
+  footer.foot b{ color:var(--navy); font-family:'Barlow Condensed',sans-serif; }
+
+  @media (max-width:640px){
+    .hero{ padding:30px 16px 0; }
+    .wrap{ padding:0 12px 60px; }
+    .lane-head{ padding:18px 16px 12px; }
+    .lane-footnote{ padding:10px 16px 18px; }
+    .summary{ flex-direction:column; align-items:flex-start; padding:22px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Vroom Power · Direct Solar Intelligence</div>
+    <h1>Same sun. <span>Four very different paths.</span></h1>
+    <p class="lede">Drag the sun across the sky. Watch how much of its power survives the trip to your outlets — and how each system decides what to do with it.</p>
+
+    <div class="controls-bar">
+      <button class="btn" id="playBtn">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+        <span id="playLabel">Play day cycle</span>
+      </button>
+      <label class="toggle-pill">
+        <span class="switch" id="evSwitch"></span> EV Charging Communication
+      </label>
+      <label class="toggle-pill">
+        <span class="switch on" id="smartSwitch"></span> Smart Device Communication
+      </label>
+    </div>
+  </div>
+
+  <div class="sky" id="sky">
+    <div class="time-readout"><span class="dot"></span><span id="timeText">12:00 PM · full sun</span></div>
+    <svg viewBox="0 0 1000 190" preserveAspectRatio="none">
+      <defs>
+        <clipPath id="skyClip"><rect x="0" y="0" width="1000" height="190"/></clipPath>
+      </defs>
+      <g class="stars" id="stars"></g>
+      <path class="orbit-track" d="M 40 175 A 460 150 0 0 1 960 175"></path>
+      <g id="sunGroup" style="cursor:grab;">
+        <g class="sun-rays" id="sunRays"></g>
+        <circle class="sun-body" r="20" />
+      </g>
+      <g id="moonGroup" style="cursor:grab;">
+        <circle class="moon-body" r="14" />
+      </g>
+      <rect class="horizon-fill" x="0" y="176" width="1000" height="14"/>
+    </svg>
+  </div>
+  <div class="hero-scrim"></div>
+</div>
+
+<div class="wrap">
+
+  <div class="legend-row">
+    <span><i style="background:var(--slate-light)"></i> power flow</span>
+    <span><i style="background:#64748B"></i> grid‑supplied power</span>
+    <span><i style="background:var(--waste)"></i> lost as heat</span>
+    <span><i class="dash"></i> two‑way communication with DSI</span>
+    <span><i style="background:var(--orange)"></i> DSI direct delivery</span>
+  </div>
+
+  <!-- LANE 1 -->
+  <section class="lane" id="lane1">
+    <div class="lane-head">
+      <div>
+        <div class="num">01 — TODAY, MOST COMMON</div>
+        <h2>Grid‑tied solar</h2>
+        <p>Panels feed an inverter, which syncs to the grid. The grid absorbs whatever the sun sends — loads run at fixed rates whether the sun is blazing or barely out.</p>
+      </div>
+      <div class="lane-metric">
+        <div class="figure loss" id="lane1loss">–</div>
+        <div class="cap">lost in conversion</div>
+      </div>
+    </div>
+    <div class="lane-canvas-wrap"><svg class="diagram" id="svg1" viewBox="0 0 1000 540"></svg></div>
+    <div class="lane-footnote">
+      <div><b>No storage.</b> Excess solar exports to the grid — and when the sun drops, the grid seamlessly takes over and feeds the loads instead.</div>
+      <div><b>No coordination.</b> Thermostat and water heater run on fixed schedules — they don't know the sun is out.</div>
+    </div>
+  </section>
+
+  <!-- LANE OFF-GRID -->
+  <section class="lane" id="laneOffgrid">
+    <div class="lane-head">
+      <div>
+        <div class="num">02 — OFF-GRID, NO UTILITY TIE</div>
+        <h2>Off-grid solar</h2>
+        <p>Panels charge a battery bank through a charge controller, then an inverter turns stored DC into usable AC. No grid at all — if the battery runs dry, the loads go dark.</p>
+      </div>
+      <div class="lane-metric">
+        <div class="figure loss" id="laneOffgridloss">–</div>
+        <div class="cap">lost in conversion</div>
+      </div>
+    </div>
+    <div class="lane-canvas-wrap"><svg class="diagram" id="svgOffgrid" viewBox="0 0 1000 540"></svg></div>
+    <div class="lane-footnote">
+      <div><b>Three conversions.</b> Charge controller, battery, inverter — every step before the power is usable.</div>
+      <div><b>No backstop.</b> There's no grid to lean on. Every load depends entirely on what's left in the battery.</div>
+    </div>
+  </section>
+
+  <!-- LANE 2 -->
+  <section class="lane" id="lane2">
+    <div class="lane-head">
+      <div>
+        <div class="num">03 — HYBRID: SOLAR + BATTERY + GRID</div>
+        <h2>Hybrid solar</h2>
+        <p>A hybrid inverter sits at the center — splitting power between a battery bank and a distribution box that ties to both the grid and your loads. Every path still runs through at least one full conversion.</p>
+      </div>
+      <div class="lane-metric">
+        <div class="figure loss" id="lane2loss">–</div>
+        <div class="cap">lost in conversion</div>
+      </div>
+    </div>
+    <div class="lane-canvas-wrap"><svg class="diagram" id="svg2" viewBox="0 0 1000 540"></svg></div>
+    <div class="lane-footnote">
+      <div><b>Battery and grid, both optional paths.</b> The hybrid inverter decides where power goes moment to moment.</div>
+      <div><b>Grid is the backstop.</b> When solar and battery both fall short, the grid quietly picks up the loads.</div>
+    </div>
+  </section>
+
+  <!-- LANE 3 -->
+  <section class="lane" id="lane3">
+    <div class="lane-head">
+      <div>
+        <div class="num">04 — DIRECT SOLAR INTELLIGENCE</div>
+        <h2>DSI — power that thinks</h2>
+        <p>DSI delivers stable AC straight from the panel to the load — no battery, no grid interconnection. Smart loads talk back over a live wireless link, so consumption adjusts to what the sun is actually doing. Solar power only ever goes to loads — never out to the grid.</p>
+      </div>
+      <div class="lane-metric">
+        <div class="figure good" id="lane3loss">–</div>
+        <div class="cap">lost in conversion</div>
+      </div>
+    </div>
+    <div class="lane-canvas-wrap"><svg class="diagram" id="svg3" viewBox="0 0 1000 540"></svg></div>
+    <div class="lane-footnote">
+      <div><b>One step by day.</b> Panel to load, stabilized at the source — nothing to charge, discharge, or export.</div>
+      <div><b>Grid steps in after dark.</b> A backup tie feeds straight into DSI so smart loads stay powered overnight — DSI still never buffers or stores anything itself.</div>
+    </div>
+  </section>
+
+  <div class="summary">
+    <div class="summary-stats">
+      <div class="stat"><div class="figure" style="color:var(--waste)">~22–30%</div><div class="cap">Typical loss, battery path</div></div>
+      <div class="stat"><div class="figure" style="color:var(--good)">&lt;2%</div><div class="cap">DSI direct-path loss</div></div>
+      <div class="stat"><div class="figure" style="color:var(--navy)">~15×</div><div class="cap">More efficient, conservatively</div></div>
+    </div>
+    <div class="tagline">Vroom makes power <span class="accent">stable</span> without storing it anywhere.</div>
+  </div>
+
+</div>
+
+<footer class="foot"><b>VROOM POWER</b> &nbsp;·&nbsp; Direct Solar Intelligence™ &nbsp;·&nbsp; U.S. Patent #12,316,117</footer>
+
+<script>
+(function(){
+  const state = {
+    t: 0.5,
+    playing: false,
+    ev: false,
+    smart: true,
+    thermoDisplay: { l1:72, lo:72, l2:72, l3:75 },
+    battery: 0.55,
+    lastTs: null,
+    dashPhase: 0,
+  };
+
+  // ---------------- SKY / SUN-MOON ORBIT ----------------
+  const sky = document.getElementById('sky');
+  const sunGroup = document.getElementById('sunGroup');
+  const moonGroup = document.getElementById('moonGroup');
+  const sunRays = document.getElementById('sunRays');
+  const starsG = document.getElementById('stars');
+  const timeText = document.getElementById('timeText');
+
+  for(let i=0;i<40;i++){
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', Math.random()*1000);
+    c.setAttribute('cy', Math.random()*140);
+    c.setAttribute('r', Math.random()*1.4+0.3);
+    starsG.appendChild(c);
+  }
+  for(let i=0;i<8;i++){
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    const a = i/8*Math.PI*2;
+    line.setAttribute('x1', Math.cos(a)*24); line.setAttribute('y1', Math.sin(a)*24);
+    line.setAttribute('x2', Math.cos(a)*32); line.setAttribute('y2', Math.sin(a)*32);
+    sunRays.appendChild(line);
+  }
+
+  function orbitPos(frac){
+    const cx=500, cy=175, rx=460, ry=150;
+    const angle = Math.PI - frac*Math.PI;
+    return { x: cx + rx*Math.cos(angle), y: cy - ry*Math.sin(angle) };
+  }
+
+  function solarPowerAt(t){
+    const day0=0.22, day1=0.78;
+    if(t<day0 || t>day1) return 0;
+    const f = (t-day0)/(day1-day0);
+    return Math.max(0, Math.sin(f*Math.PI));
+  }
+
+  function updateSky(){
+    const day0=0.22, day1=0.78;
+    let sunFrac, moonFrac, sunOpacity, moonOpacity;
+    if(state.t>=day0 && state.t<=day1){
+      sunFrac = (state.t-day0)/(day1-day0);
+      sunOpacity = 1; moonOpacity = 0;
+      moonFrac = sunFrac;
+    } else {
+      let nt = state.t>day1 ? (state.t-day1)/(1-day1+day0) : (state.t+ (1-day1))/(1-day1+day0);
+      moonFrac = nt; sunFrac = nt;
+      moonOpacity = 1; sunOpacity = 0;
+    }
+    const sp = orbitPos(sunFrac);
+    const mp = orbitPos(moonFrac);
+    sunGroup.setAttribute('transform', `translate(${sp.x},${sp.y})`);
+    moonGroup.setAttribute('transform', `translate(${mp.x},${mp.y})`);
+    sunGroup.style.opacity = sunOpacity;
+    moonGroup.style.opacity = moonOpacity;
+
+    const power = solarPowerAt(state.t);
+    const skyTopColor = power>0
+      ? `rgba(247,148,29,${0.05+power*0.12})`
+      : 'rgba(20,30,70,0.15)';
+    sky.style.background = `radial-gradient(ellipse 700px 300px at ${sunFrac*100}% 140%, ${skyTopColor}, transparent 70%)`;
+
+    const hrs = Math.floor(state.t*24);
+    const mins = Math.floor((state.t*24*60)%60);
+    const ampm = hrs<12 ? 'AM' : 'PM';
+    const h12 = ((hrs%12)===0) ? 12 : hrs%12;
+    const label = power>0.85 ? 'full sun' : power>0.4 ? 'partial sun' : power>0.02 ? 'low sun' : (state.t>day1||state.t<day0 ? 'night' : 'dawn/dusk');
+    timeText.textContent = `${h12}:${String(mins).padStart(2,'0')} ${ampm} · ${label}`;
+  }
+
+  let dragging=false;
+  function pointerToFrac(clientX){
+    const rect = sky.getBoundingClientRect();
+    const x = Math.min(Math.max(clientX-rect.left,0), rect.width);
+    const vx = x/rect.width*1000;
+    const cx=500, r=460;
+    const cosA = (vx-cx)/r;
+    const clamped = Math.min(1,Math.max(-1,cosA));
+    const angle = Math.acos(clamped);
+    let frac = 1 - angle/Math.PI;
+    frac = Math.min(1,Math.max(0,frac));
+    return frac;
+  }
+  function startDrag(e){ dragging=true; state.playing=false; updatePlayBtn(); moveDrag(e); }
+  function moveDrag(e){
+    if(!dragging) return;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const frac = pointerToFrac(clientX);
+    const day0=0.22, day1=0.78;
+    const isNightSide = (sunGroup.style.opacity==='0');
+    state.t = isNightSide ? (day1 + frac*(1-day1+day0)) % 1 : (day0 + frac*(day1-day0));
+    updateSky();
+  }
+  function endDrag(){ dragging=false; }
+  sunGroup.addEventListener('mousedown', startDrag);
+  moonGroup.addEventListener('mousedown', startDrag);
+  sunGroup.addEventListener('touchstart', startDrag, {passive:true});
+  moonGroup.addEventListener('touchstart', startDrag, {passive:true});
+  window.addEventListener('mousemove', moveDrag);
+  window.addEventListener('touchmove', moveDrag, {passive:true});
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('touchend', endDrag);
+
+  // ---------------- CONTROLS ----------------
+  const playBtn = document.getElementById('playBtn');
+  const playLabel = document.getElementById('playLabel');
+  const playIcon = document.getElementById('playIcon');
+  function updatePlayBtn(){
+    playBtn.classList.toggle('active', state.playing);
+    playLabel.textContent = state.playing ? 'Pause day cycle' : 'Play day cycle';
+    playIcon.innerHTML = state.playing
+      ? '<rect x="5" y="4" width="4" height="16"/><rect x="15" y="4" width="4" height="16"/>'
+      : '<polygon points="6,4 20,12 6,20"/>';
+  }
+  playBtn.addEventListener('click', ()=>{ state.playing=!state.playing; updatePlayBtn(); });
+
+  const evSwitch = document.getElementById('evSwitch');
+  evSwitch.addEventListener('click', ()=>{ state.ev=!state.ev; evSwitch.classList.toggle('on', state.ev); });
+  const smartSwitch = document.getElementById('smartSwitch');
+  smartSwitch.addEventListener('click', ()=>{ state.smart=!state.smart; smartSwitch.classList.toggle('on', state.smart); });
+
+  // ---------------- ICON BUILDERS ----------------
+  const NS='http://www.w3.org/2000/svg';
+  function el(tag,attrs,parent){
+    const e=document.createElementNS(NS,tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function text(x,y,str,cls,parent,anchor='middle'){
+    const t=el('text',{x,y,class:cls,'text-anchor':anchor},parent);
+    t.textContent=str; return t;
+  }
+
+  const ICON_HALF = { panel:26, chip:30, inverter:22, battery:32, grid:34, house:27, car:19, thermo:32, waterheater:32, fridge:32, gauge:0 };
+
+  function iconPanel(g,x,y,color){
+    const grp=el('g',{transform:`translate(${x-24},${y-24})`},g);
+    el('rect',{x:0,y:0,width:48,height:48,rx:6,fill:'none',stroke:color,'stroke-width':3},grp);
+    for(let i=1;i<4;i++) el('line',{x1:i*12,y1:3,x2:i*12,y2:45,stroke:color,'stroke-width':1.4,opacity:0.6},grp);
+    for(let i=1;i<4;i++) el('line',{x1:3,y1:i*12,x2:45,y2:i*12,stroke:color,'stroke-width':1.4,opacity:0.6},grp);
+    return grp;
+  }
+  function iconChip(g,x,y,color){
+    const grp=el('g',{transform:`translate(${x-30},${y-30})`},g);
+    el('rect',{x:6,y:6,width:48,height:48,rx:10,fill:color},grp);
+    [12,24,36,48].forEach(p=>{
+      el('line',{x1:p,y1:0,x2:p,y2:6,stroke:color,'stroke-width':3},grp);
+      el('line',{x1:p,y1:54,x2:p,y2:60,stroke:color,'stroke-width':3},grp);
+    });
+    el('circle',{cx:30,cy:30,r:9,fill:'#fff',opacity:0.92},grp);
+    return grp;
+  }
+  function iconInverter(g,x,y,color){
+    const grp=el('g',{transform:`translate(${x-24},${y-21})`},g);
+    el('rect',{x:0,y:0,width:48,height:42,rx:7,fill:'none',stroke:color,'stroke-width':3},grp);
+    el('path',{d:'M7,21 Q15,6 24,21 T41,21',fill:'none',stroke:color,'stroke-width':2.2},grp);
+    return grp;
+  }
+  function iconBattery(g,x,y,color,level){
+    const grp=el('g',{transform:`translate(${x-21},${y-30})`},g);
+    el('rect',{x:0,y:0,width:42,height:60,rx:6,fill:'none',stroke:color,'stroke-width':3},grp);
+    el('rect',{x:13,y:-8,width:16,height:8,fill:color},grp);
+    const innerH=51;
+    const fillH = innerH*level;
+    const lvl = el('rect',{x:5,y:5+innerH-fillH,width:32,height:fillH,rx:3,fill:'var(--orange-light)'},grp);
+    lvl.setAttribute('class','battLevel');
+    return grp;
+  }
+  function iconGrid(g,x,y,color){
+    const grp=el('g',{transform:`translate(${x-24},${y-33})`},g);
+    el('path',{d:'M24,0 L39,66 M24,0 L9,66 M14,27 L34,27 M11,45 L37,45',fill:'none',stroke:color,'stroke-width':3,'stroke-linecap':'round'},grp);
+    return grp;
+  }
+  function iconHouse(g,x,y,color){
+    const grp=el('g',{transform:`translate(${x-27},${y-24})`},g);
+    el('polygon',{points:'27,0 54,21 0,21',fill:color},grp);
+    el('rect',{x:6,y:21,width:42,height:30,fill:color,opacity:0.87},grp);
+    el('rect',{x:21,y:33,width:12,height:18,fill:'#fff'},grp);
+    return grp;
+  }
+  function iconCar(g,x,y,color,active){
+    const grp=el('g',{transform:`translate(${x-33},${y-18})`,opacity:active?1:0.25},g);
+    el('rect',{x:3,y:9,width:60,height:21,rx:9,fill:color},grp);
+    el('polygon',{points:'12,9 24,-3 48,-3 57,9',fill:color},grp);
+    el('circle',{cx:18,cy:33,r:7.5,fill:'#2b2b33'},grp);
+    el('circle',{cx:51,cy:33,r:7.5,fill:'#2b2b33'},grp);
+    el('path',{d:'M33,3 L27,15 L36,15 L30,27',fill:'var(--orange-light)',stroke:'none'},grp);
+    return grp;
+  }
+  function iconThermo(g,x,y,color){
+    const grp=el('g',{transform:`translate(${x},${y})`},g);
+    el('circle',{cx:0,cy:0,r:32,fill:'#fff',stroke:color,'stroke-width':3},grp);
+    el('circle',{cx:0,cy:0,r:24,fill:'none',stroke:'#E4E4E0','stroke-width':4},grp);
+    const label = text(0,8,'75°','node-sub thermoLabel',grp);
+    label.setAttribute('font-size','22');
+    label.setAttribute('font-weight','700');
+    label.setAttribute('fill','var(--navy)');
+    return {grp, label};
+  }
+  function iconWaterHeater(g,x,y,color,active){
+    const grp=el('g',{transform:`translate(${x-19},${y-32})`},g);
+    el('rect',{x:0,y:6,width:38,height:58,rx:11,fill:'none',stroke:color,'stroke-width':3},grp);
+    el('rect',{x:12,y:0,width:14,height:8,rx:2,fill:color},grp);
+    const dot = el('circle',{cx:19,cy:44,r:8,fill:active?'var(--orange-light)':'#D8DCE3'},grp);
+    dot.setAttribute('class','whDot');
+    return {grp, dot};
+  }
+  function iconFridge(g,x,y,color,active){
+    const grp=el('g',{transform:`translate(${x-21},${y-30})`},g);
+    el('rect',{x:0,y:0,width:42,height:60,rx:6,fill:'none',stroke:color,'stroke-width':3},grp);
+    el('line',{x1:0,y1:23,x2:42,y2:23,stroke:color,'stroke-width':2.4},grp);
+    el('line',{x1:9,y1:6,x2:9,y2:16,stroke:color,'stroke-width':2.4,opacity:0.7},grp);
+    const dot = el('circle',{cx:33,cy:51,r:5,fill:active?'var(--orange-light)':'#D8DCE3'},grp);
+    dot.setAttribute('class','fridgeDot');
+    return {grp, dot};
+  }
+  function iconGauge(g,x,y){
+    const w=220,h=76;
+    const grp=el('g',{transform:`translate(${x-w/2},${y-h/2})`},g);
+    el('rect',{x:0,y:0,width:w,height:h,rx:14,fill:'#fff',stroke:'var(--orange)','stroke-width':2.5},grp);
+    const cap=text(16,22,'AVAILABLE NOW','node-sub',grp,'start');
+    cap.setAttribute('font-size','10.5'); cap.setAttribute('font-weight','600'); cap.setAttribute('letter-spacing','1px'); cap.setAttribute('fill','var(--slate)');
+    const num=text(16,50,'0.0 kW','node-label',grp,'start');
+    num.setAttribute('font-size','24'); num.setAttribute('fill','var(--navy)');
+    el('rect',{x:16,y:60,width:w-32,height:7,rx:3.5,fill:'#EFEFEC'},grp);
+    const bar=el('rect',{x:16,y:60,width:2,height:7,rx:3.5,fill:'var(--orange)'},grp);
+    return {grp, num, bar, w};
+  }
+  function wasteDrip(g,x,y){
+    const grp=el('g',{transform:`translate(${x},${y})`,class:'wasteGlyph'},g);
+    el('path',{d:'M0,-11 C9,0 9,11 0,14 C-9,11 -9,0 0,-11 Z',fill:'var(--waste)',opacity:0.85},grp);
+    return grp;
+  }
+  function iconWifi(g,x,y){
+    const grp=el('g',{transform:`translate(${x},${y})`, class:'wifi-flash'},g);
+    [ [26,6], [16,6], [7,6] ].forEach((pair)=>{
+      const r=pair[0], sw=pair[1];
+      el('path',{d:`M ${-r},2 A ${r},${r} 0 0 1 ${r},2`, fill:'none', stroke:'var(--wifi)', 'stroke-width':sw, 'stroke-linecap':'round'},grp);
+    });
+    el('circle',{cx:0,cy:8,r:4.6,fill:'var(--wifi)'},grp);
+    return {grp};
+  }
+  let markerSeq=0;
+  function addArrowMarker(svg){
+    const id='commArrow'+(markerSeq++);
+    const defs = el('defs',{},svg);
+    const marker = el('marker',{id, viewBox:'0 0 10 10', refX:6, refY:5, markerWidth:7, markerHeight:7, orient:'auto-start-reverse'},defs);
+    el('path',{d:'M0,0 L10,5 L0,10 Z', fill:'var(--navy)'},marker);
+    return id;
+  }
+
+  // ---------------- LANE BUILDER ----------------
+  function buildLane(svgId, config){
+    const svg = document.getElementById(svgId);
+    const g = el('g',{},svg);
+    const arrowId = addArrowMarker(svg);
+
+    config.nodes.forEach(n=>{
+      if(n.icon==='panel') iconPanel(g,n.x,n.y,'var(--navy)');
+      if(n.icon==='chip') iconChip(g,n.x,n.y,'var(--orange)');
+      if(n.icon==='inverter') iconInverter(g,n.x,n.y,'var(--slate)');
+      if(n.icon==='grid'){
+        iconGrid(g,n.x,n.y,'var(--slate)');
+        const half = ICON_HALF.grid;
+        const bx = n.x + (n.badgeDx!=null ? n.badgeDx : 0);
+        const by = n.y + (n.badgeDy!=null ? n.badgeDy : -(half+14));
+        n.gridBadgeEl = text(bx, by, '', 'node-sub', g, n.badgeDx ? 'start' : 'middle');
+        n.gridBadgeEl.style.fontWeight='700';
+      }
+      if(n.icon==='house') iconHouse(g,n.x,n.y,'var(--navy)');
+      if(n.icon==='battery') n.batteryEl = iconBattery(g,n.x,n.y,'var(--slate)',state.battery);
+      if(n.icon==='gauge') n.gaugeEl = iconGauge(g,n.x,n.y);
+      if(n.label && n.icon!=='gauge'){
+        const half = ICON_HALF[n.icon]||26;
+        const dy = n.labelDy!=null ? n.labelDy : half+20;
+        text(n.x, n.y+dy, n.label,'node-label',g);
+        if(n.sub) text(n.x, n.y+dy+17, n.sub,'node-sub',g);
+      }
+    });
+
+    let carEl=null, thermo=null, whEl=null, fridgeEl=null;
+    const wifiEls=[];
+    config.nodes.forEach(n=>{
+      if(n.icon==='car') carEl = iconCar(g,n.x,n.y,'var(--navy)', state.ev);
+      if(n.icon==='thermo') thermo = iconThermo(g,n.x,n.y,'var(--navy)');
+      if(n.icon==='waterheater') whEl = iconWaterHeater(g,n.x,n.y,'var(--navy)', false);
+      if(n.icon==='fridge') fridgeEl = iconFridge(g,n.x,n.y,'var(--navy)', false);
+      if(n.wifi){
+        const wx = n.x + (n.wifiDx!=null?n.wifiDx:64);
+        const wy = n.y + (n.wifiDy!=null?n.wifiDy:0);
+        wifiEls.push(iconWifi(g, wx, wy));
+      }
+    });
+
+    const edgeEls = config.edges.map(e=>{
+      const attrs = {d:e.d, class: e.kind==='feedback' ? 'edge-feedback':'edge-main'};
+      const path = el('path',attrs,g);
+      if(e.kind==='feedback'){
+        path.setAttribute('marker-end','url(#'+arrowId+')');
+        path.setAttribute('marker-start','url(#'+arrowId+')');
+      }
+      if(e.gridOnly){
+        path.setAttribute('marker-end','url(#'+arrowId+')');
+      }
+      return {def:e, path};
+    });
+
+    const wastes = (config.wastes||[]).map(w=>({def:w, el:wasteDrip(g,w.x,w.y)}));
+
+    function makeParticles(edge, n, color){
+      const arr=[];
+      for(let i=0;i<n;i++){
+        const c = el('circle',{r:4.2, fill:color},g);
+        arr.push({el:c, p: i/n});
+      }
+      return arr;
+    }
+    const particlePools = config.edges.filter(e=>e.kind!=='feedback').map(e=>{
+      const color = (e.kind==='loss' ? 'var(--waste)' : 'var(--orange)');
+      return { edge:e, particles: makeParticles(e, e.count||6, color) };
+    });
+
+    return { g, edgeEls, particlePools, wastes, carEl, thermo, whEl, fridgeEl, wifiEls, config };
+  }
+
+  const ROWS = [50, 145, 240, 335, 430];
+
+  // ---- LANE 1: Grid-tied ----
+  const lane1 = buildLane('svg1', {
+    nodes:[
+      {x:80,y:230,icon:'panel',label:'Solar array'},
+      {x:280,y:230,icon:'inverter',label:'Inverter',sub:'~4–6% loss'},
+      {x:480,y:230,icon:'grid',label:'Grid tie'},
+      {x:860,y:ROWS[0],icon:'house',label:'Home loads'},
+      {x:860,y:ROWS[1],icon:'car',label:'EV charger'},
+      {x:860,y:ROWS[2],icon:'thermo',label:'Thermostat',labelDy:44},
+      {x:860,y:ROWS[3],icon:'waterheater',label:'Water heater',labelDy:44},
+      {x:860,y:ROWS[4],icon:'fridge',label:'Refrigerator',labelDy:44},
+    ],
+    edges:[
+      {d:'M105,230 L255,230', kind:'main', count:6},
+      {d:'M280,255 L280,300', kind:'loss', count:2},
+      {d:'M305,230 L455,230', kind:'main', count:5},
+      {d:'M508,222 C650,120 760,60 828,'+ROWS[0], kind:'main', count:5, fromGrid:true},
+      {d:'M508,226 C650,180 760,165 828,'+ROWS[1], kind:'main', count:4, fromGrid:true},
+      {d:'M508,230 C650,230 760,'+ROWS[2]+' 828,'+ROWS[2], kind:'main', count:4, fromGrid:true},
+      {d:'M508,234 C650,280 760,'+ROWS[3]+' 828,'+ROWS[3], kind:'main', count:3, fromGrid:true},
+      {d:'M508,238 C650,340 760,'+ROWS[4]+' 828,'+ROWS[4], kind:'main', count:3, fromGrid:true},
+    ],
+    wastes:[{x:280,y:315}],
+  });
+
+  // ---- LANE OFF-GRID: Charge controller -> Battery -> Inverter, no grid ----
+  const laneOffgrid = buildLane('svgOffgrid', {
+    nodes:[
+      {x:70,y:230,icon:'panel',label:'Solar array'},
+      {x:260,y:230,icon:'inverter',label:'Charge controller',sub:'~5–8% loss'},
+      {x:440,y:230,icon:'battery',label:'Battery bank',sub:'~12–15% loss'},
+      {x:620,y:230,icon:'inverter',label:'Inverter',sub:'~3–5% loss'},
+      {x:860,y:ROWS[0],icon:'house',label:'Home loads'},
+      {x:860,y:ROWS[1],icon:'car',label:'EV charger'},
+      {x:860,y:ROWS[2],icon:'thermo',label:'Thermostat',labelDy:44},
+      {x:860,y:ROWS[3],icon:'waterheater',label:'Water heater',labelDy:44},
+      {x:860,y:ROWS[4],icon:'fridge',label:'Refrigerator',labelDy:44},
+    ],
+    edges:[
+      {d:'M96,230 L236,230', kind:'main', count:5},
+      {d:'M260,255 L260,300', kind:'loss', count:2},
+      {d:'M284,230 L416,230', kind:'main', count:4},
+      {d:'M440,262 L440,300', kind:'loss', count:3},
+      {d:'M464,230 L596,230', kind:'main', count:4},
+      {d:'M620,252 L620,300', kind:'loss', count:2},
+      {d:'M644,222 C700,120 760,60 828,'+ROWS[0], kind:'main', count:5, alwaysOn:true},
+      {d:'M644,226 C700,180 760,165 828,'+ROWS[1], kind:'main', count:4, alwaysOn:true},
+      {d:'M644,230 C700,230 760,'+ROWS[2]+' 828,'+ROWS[2], kind:'main', count:4, alwaysOn:true},
+      {d:'M644,234 C700,280 760,'+ROWS[3]+' 828,'+ROWS[3], kind:'main', count:3, alwaysOn:true},
+      {d:'M644,238 C700,340 760,'+ROWS[4]+' 828,'+ROWS[4], kind:'main', count:3, alwaysOn:true},
+    ],
+    wastes:[{x:260,y:315},{x:440,y:315},{x:620,y:315}],
+  });
+
+  // ---- LANE 2: Hybrid — inverter splits to battery + distribution (grid & loads) ----
+  const lane2 = buildLane('svg2', {
+    nodes:[
+      {x:60,y:230,icon:'panel',label:'Solar array'},
+      {x:240,y:230,icon:'inverter',label:'Hybrid inverter',sub:'~5–8% loss'},
+      {x:240,y:410,icon:'battery',label:'Battery bank',sub:'~12–15% loss'},
+      {x:460,y:230,icon:'inverter',label:'Distribution box',sub:'~3–5% loss'},
+      {x:660,y:110,icon:'grid',label:'Grid tie'},
+      {x:880,y:ROWS[0],icon:'house',label:'Home loads'},
+      {x:880,y:ROWS[1],icon:'car',label:'EV charger'},
+      {x:880,y:ROWS[2],icon:'thermo',label:'Thermostat',labelDy:44},
+      {x:880,y:ROWS[3],icon:'waterheater',label:'Water heater',labelDy:44},
+      {x:880,y:ROWS[4],icon:'fridge',label:'Refrigerator',labelDy:44},
+    ],
+    edges:[
+      {d:'M86,230 L218,230', kind:'main', count:5},
+      {d:'M222,248 L195,300', kind:'loss', count:2},
+      {d:'M240,252 L240,378', kind:'main', count:3},
+      {d:'M264,230 L436,230', kind:'main', count:4},
+      {d:'M462,248 L490,300', kind:'loss', count:2},
+      {d:'M478,218 C540,160 600,120 630,112', kind:'main', count:4, fromGrid:true},
+      {d:'M484,222 C620,120 760,60 848,'+ROWS[0], kind:'main', count:4, fromGrid:true},
+      {d:'M484,226 C620,180 760,165 848,'+ROWS[1], kind:'main', count:4, fromGrid:true},
+      {d:'M484,230 C620,230 760,'+ROWS[2]+' 848,'+ROWS[2], kind:'main', count:4, fromGrid:true},
+      {d:'M484,234 C620,280 760,'+ROWS[3]+' 848,'+ROWS[3], kind:'main', count:3, fromGrid:true},
+      {d:'M484,238 C620,340 760,'+ROWS[4]+' 848,'+ROWS[4], kind:'main', count:3, fromGrid:true},
+    ],
+    wastes:[{x:195,y:315},{x:490,y:315},{x:300,y:410}],
+  });
+
+  // ---- LANE 3: DSI direct ----
+  const lane3 = buildLane('svg3', {
+    nodes:[
+      {x:90,y:250,icon:'panel',label:'Solar array'},
+      {x:330,y:250,icon:'chip',label:'DSI',sub:'<2% loss',labelDy:56,wifi:true,wifiDx:158,wifiDy:-155},
+      {x:330,y:95,icon:'gauge'},
+      {x:330,y:420,icon:'grid',label:'Grid (night backup)',badgeDx:36,badgeDy:6},
+      {x:860,y:ROWS[0],icon:'house',label:'Home loads'},
+      {x:860,y:ROWS[1],icon:'car',label:'EV charger',sub:'opportunistic',wifi:true},
+      {x:860,y:ROWS[2],icon:'thermo',label:'Thermostat',labelDy:44,sub:'talks to DSI',wifi:true},
+      {x:860,y:ROWS[3],icon:'waterheater',label:'Water heater',labelDy:44,sub:'talks to DSI',wifi:true},
+      {x:860,y:ROWS[4],icon:'fridge',label:'Refrigerator',labelDy:44},
+    ],
+    edges:[
+      {d:'M114,250 L300,250', kind:'main', count:7},
+      {d:'M330,135 L330,220', kind:'main', count:2},
+      {d:'M330,386 L330,280', kind:'main', count:3, gridOnly:true},
+      {d:'M358,232 C550,120 760,60 828,'+ROWS[0], kind:'main', count:5, fromGrid:true},
+      {d:'M358,240 C550,190 760,170 828,'+ROWS[1], kind:'main', count:5, fromGrid:true},
+      {d:'M358,250 C550,250 760,'+ROWS[2]+' 828,'+ROWS[2], kind:'main', count:5, fromGrid:true},
+      {d:'M358,258 C550,300 760,'+ROWS[3]+' 828,'+ROWS[3], kind:'main', count:4, fromGrid:true},
+      {d:'M358,266 C550,360 760,'+ROWS[4]+' 828,'+ROWS[4], kind:'main', count:3, fromGrid:true},
+      {d:'M362,236 C560,150 740,'+(ROWS[1]-30)+' 830,'+(ROWS[1]-24), kind:'feedback', count:0},
+      {d:'M362,252 C560,252 740,'+(ROWS[2]-36)+' 828,'+(ROWS[2]-36), kind:'feedback', count:0},
+      {d:'M362,262 C560,320 740,'+(ROWS[3]-36)+' 828,'+(ROWS[3]-36), kind:'feedback', count:0},
+    ],
+    wastes:[],
+  });
+
+  const lanes = {lane1, laneOffgrid, lane2, lane3};
+
+  // ---------------- ANIMATION LOOP ----------------
+  function animate(ts){
+    if(state.lastTs==null) state.lastTs = ts;
+    const dt = Math.min((ts-state.lastTs)/1000, 0.1);
+    state.lastTs = ts;
+
+    if(state.playing){
+      state.t += dt*0.02;
+      if(state.t>1) state.t-=1;
+    }
+    updateSky();
+    const power = solarPowerAt(state.t);
+    const availableKW = power*3.0;
+
+    document.getElementById('lane1loss').textContent = power>0.02 ? '~5%' : '—';
+    document.getElementById('laneOffgridloss').textContent = '~24%';
+    document.getElementById('lane2loss').textContent = power>0.02 ? '~22%' : '—';
+    document.getElementById('lane3loss').textContent = power>0.02 ? '<2%' : '—';
+
+    const gEl = lane3.config.nodes.find(n=>n.icon==='gauge').gaugeEl;
+    gEl.num.textContent = availableKW.toFixed(1)+' kW';
+    const barW = Math.max(2, (availableKW/3.0)*(gEl.w-32));
+    gEl.bar.setAttribute('width', barW);
+
+    state.battery += (power>0.1 ? (power*0.06) : -0.02) * dt;
+    state.battery = Math.min(1, Math.max(0.08, state.battery));
+    [laneOffgrid, lane2].forEach(lane=>{
+      const lvl = lane.g.querySelector('.battLevel');
+      if(lvl){
+        const innerH=51;
+        const h = innerH*state.battery;
+        lvl.setAttribute('y', 5+innerH-h);
+        lvl.setAttribute('height', h);
+      }
+    });
+
+    function updateThermo(lane, key, variable){
+      if(!lane.thermo) return;
+      let target = 75;
+      if(variable && state.smart){ target = 75 - 5*power; }
+      const cur = state.thermoDisplay[key];
+      const alpha = (target < cur) ? 0.06 : 0.012;
+      state.thermoDisplay[key] = cur + (target-cur)*Math.min(1, alpha + dt*0.5*alpha*10);
+      const val = state.thermoDisplay[key];
+      lane.thermo.label.textContent = Math.round(val)+'°';
+      lane.thermo.label.setAttribute('fill', (variable && state.smart) ? 'var(--orange)' : 'var(--navy)');
+    }
+    updateThermo(lane1,'l1',false);
+    updateThermo(laneOffgrid,'lo',false);
+    updateThermo(lane2,'l2',false);
+    updateThermo(lane3,'l3',true);
+
+    const fridgeActive = (Math.sin(ts/1800) > 0.35);
+    [lane1,laneOffgrid,lane2,lane3].forEach(l=>{
+      if(l.fridgeEl) l.fridgeEl.dot.setAttribute('fill', fridgeActive ? 'var(--orange-light)' : '#D8DCE3');
+    });
+
+    const fixedWH = (Math.sin(ts/2600 + 1.5) > 0.5);
+    const smartWH = state.smart && power > 0.3;
+    if(lane1.whEl) lane1.whEl.dot.setAttribute('fill', fixedWH ? 'var(--orange-light)' : '#D8DCE3');
+    if(laneOffgrid.whEl) laneOffgrid.whEl.dot.setAttribute('fill', fixedWH ? 'var(--orange-light)' : '#D8DCE3');
+    if(lane2.whEl) lane2.whEl.dot.setAttribute('fill', fixedWH ? 'var(--orange-light)' : '#D8DCE3');
+    if(lane3.whEl) lane3.whEl.dot.setAttribute('fill', smartWH ? 'var(--orange-light)' : '#D8DCE3');
+
+    [lane1,laneOffgrid,lane2,lane3].forEach(l=>{
+      if(l.carEl) l.carEl.style.opacity = state.ev ? 1 : 0.22;
+    });
+
+    state.dashPhase -= dt*46;
+    lane3.edgeEls.forEach(e=>{
+      if(e.def.kind==='feedback'){
+        e.path.style.strokeDashoffset = state.dashPhase;
+        e.path.style.opacity = state.smart ? 0.85 : 0.15;
+      }
+    });
+    lane3.wifiEls.forEach(w=>{
+      w.grp.style.opacity = state.smart ? 1 : 0.12;
+    });
+
+    const importing = power < 0.15;
+    [ {lane:lane1,isDSI:false}, {lane:lane2,isDSI:false}, {lane:lane3,isDSI:true} ].forEach(({lane,isDSI})=>{
+      const gnode = lane.config.nodes.find(n=>n.icon==='grid');
+      if(gnode && gnode.gridBadgeEl){
+        if(isDSI){
+          gnode.gridBadgeEl.textContent = importing ? '← backup feeding DSI' : 'standby — solar direct';
+          gnode.gridBadgeEl.setAttribute('fill', importing ? 'var(--slate)' : 'var(--slate-light)');
+        } else {
+          gnode.gridBadgeEl.textContent = importing ? '← grid supplying loads' : '→ exporting surplus';
+          gnode.gridBadgeEl.setAttribute('fill', importing ? 'var(--slate)' : 'var(--good)');
+        }
+      }
+    });
+
+    [lane1,laneOffgrid,lane2,lane3].forEach(lane=>{
+      lane.particlePools.forEach(pool=>{
+        const path = lane.edgeEls.find(e=>e.def===pool.edge).path;
+        const len = path.getTotalLength();
+        const isGridFeed = pool.edge.fromGrid;
+        const isGridOnly = pool.edge.gridOnly;
+        const isAlwaysOn = pool.edge.alwaysOn;
+        let speed, fillColor, vis;
+        if(isGridOnly){
+          speed = 0.55;
+          fillColor = '#64748B';
+          vis = importing;
+        } else if(isGridFeed){
+          speed = importing ? 0.55 : 0.3+power*0.8;
+          fillColor = importing ? '#64748B' : 'var(--orange)';
+          vis = true;
+        } else if(isAlwaysOn){
+          speed = 0.5;
+          fillColor = null;
+          vis = true;
+        } else {
+          speed = 0.3 + power*0.8;
+          fillColor = null;
+          vis = power>0.02;
+        }
+        if(pool.edge.kind==='loss') speed *= 0.9;
+        pool.particles.forEach(pt=>{
+          pt.p += speed*dt/2.4;
+          if(pt.p>1) pt.p-=1;
+          const pos = path.getPointAtLength(pt.p*len);
+          pt.el.setAttribute('cx', pos.x);
+          pt.el.setAttribute('cy', pos.y);
+          if(fillColor) pt.el.setAttribute('fill', fillColor);
+          pt.el.style.opacity = vis ? 0.9 : 0;
+        });
+      });
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  updateSky();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
