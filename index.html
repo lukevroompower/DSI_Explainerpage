@@ -16,7 +16,6 @@
     --slate-light: #C7CDD6;
     --waste: #D6473F;
     --good: #1D9E75;
-    --wifi: #2F6FEB;
     --bg: #FAFAF8;
     --panel-bg: #FFFFFF;
     --ink: #14141A;
@@ -184,8 +183,8 @@
   .edge-main{ stroke:var(--slate-light); stroke-width:4; fill:none; }
   .edge-feedback{ stroke:var(--navy); stroke-width:2.5; fill:none; stroke-dasharray:7 6; opacity:0.85; }
   .badge{ font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:12px; fill:#fff; }
-  @keyframes wifiPulse{ 0%,100%{opacity:0.15;} 50%{opacity:1;} }
-  .wifi-flash{ animation: wifiPulse 1.3s ease-in-out infinite; }
+  @keyframes pcArcAppear{ 0%{opacity:0.12;} 18%{opacity:1;} 55%{opacity:1;} 75%{opacity:0.12;} 100%{opacity:0.12;} }
+  .pc-arc{ animation: pcArcAppear 1.9s ease-in-out infinite; }
 
   .lane-footnote{
     display:flex; gap:20px; flex-wrap:wrap;
@@ -581,7 +580,7 @@
     el('circle',{cx:0,cy:0,r:32,fill:'#fff',stroke:color,'stroke-width':3},grp);
     el('circle',{cx:0,cy:0,r:24,fill:'none',stroke:'#E4E4E0','stroke-width':4},grp);
     const label = text(0,8,'75°','node-sub thermoLabel',grp);
-    label.setAttribute('font-size','22');
+    label.style.fontSize='22px';
     label.setAttribute('font-weight','700');
     label.setAttribute('fill','var(--navy)');
     return {grp, label};
@@ -608,9 +607,9 @@
     const grp=el('g',{transform:`translate(${x-w/2},${y-h/2})`},g);
     el('rect',{x:0,y:0,width:w,height:h,rx:14,fill:'#fff',stroke:'var(--orange)','stroke-width':2.5},grp);
     const cap=text(16,22,'AVAILABLE NOW','node-sub',grp,'start');
-    cap.setAttribute('font-size','10.5'); cap.setAttribute('font-weight','600'); cap.setAttribute('letter-spacing','1px'); cap.setAttribute('fill','var(--slate)');
+    cap.style.fontSize='10.5px'; cap.setAttribute('font-weight','600'); cap.setAttribute('letter-spacing','1px'); cap.setAttribute('fill','var(--slate)');
     const num=text(16,50,'0.0 kW','node-label',grp,'start');
-    num.setAttribute('font-size','24'); num.setAttribute('fill','var(--navy)');
+    num.style.fontSize='24px'; num.setAttribute('fill','var(--navy)');
     el('rect',{x:16,y:60,width:w-32,height:7,rx:3.5,fill:'#EFEFEC'},grp);
     const bar=el('rect',{x:16,y:60,width:2,height:7,rx:3.5,fill:'var(--orange)'},grp);
     return {grp, num, bar, w};
@@ -620,14 +619,30 @@
     el('path',{d:'M0,-11 C9,0 9,11 0,14 C-9,11 -9,0 0,-11 Z',fill:'var(--waste)',opacity:0.85},grp);
     return grp;
   }
-  function iconWifi(g,x,y){
-    const grp=el('g',{transform:`translate(${x},${y})`, class:'wifi-flash'},g);
-    [ [26,6], [16,6], [7,6] ].forEach((pair)=>{
-      const r=pair[0], sw=pair[1];
-      el('path',{d:`M ${-r},2 A ${r},${r} 0 0 1 ${r},2`, fill:'none', stroke:'var(--wifi)', 'stroke-width':sw, 'stroke-linecap':'round'},grp);
+  function iconPowercast(g,x,y){
+    const grp=el('g',{transform:`translate(${x},${y})`},g);
+    const arcsSpec = [
+      {r:7,  color:'var(--navy)'},
+      {r:16, color:'var(--orange-light)'},
+      {r:26, color:'var(--orange)'},
+    ];
+    arcsSpec.forEach((spec,i)=>{
+      const a = el('path',{d:`M ${-spec.r},2 A ${spec.r},${spec.r} 0 0 1 ${spec.r},2`, fill:'none', stroke:spec.color, 'stroke-width':6, 'stroke-linecap':'round', class:'pc-arc'},grp);
+      a.style.animationDelay = (i*0.5)+'s';
     });
-    el('circle',{cx:0,cy:8,r:4.6,fill:'var(--wifi)'},grp);
+    el('circle',{cx:0,cy:8,r:4.6,fill:'var(--orange-light)'},grp);
     return {grp};
+  }
+  function textParts(x,y,parts,cls,parent,anchor='start'){
+    const t=el('text',{x,y,class:cls,'text-anchor':anchor},parent);
+    parts.forEach(p=>{
+      const tsp=el('tspan',p.attrs||{},t);
+      if(p.fill) tsp.setAttribute('fill',p.fill);
+      if(p.dy) tsp.setAttribute('dy',p.dy);
+      if(p.fontSize) tsp.style.fontSize = p.fontSize+'px';
+      tsp.textContent = p.str;
+    });
+    return t;
   }
   let markerSeq=0;
   function addArrowMarker(svg){
@@ -677,7 +692,7 @@
       if(n.wifi){
         const wx = n.x + (n.wifiDx!=null?n.wifiDx:64);
         const wy = n.y + (n.wifiDy!=null?n.wifiDy:0);
-        wifiEls.push(iconWifi(g, wx, wy));
+        wifiEls.push(iconPowercast(g, wx, wy));
       }
     });
 
@@ -826,6 +841,11 @@
     ],
     wastes:[],
   });
+  textParts(520, 101, [
+    {str:'Power', fill:'var(--navy)'},
+    {str:'Cast', fill:'var(--orange)'},
+    {str:'TM', fill:'var(--orange)', dy:-8, fontSize:9},
+  ], 'node-label', lane3.g, 'start').style.fontSize='19px';
 
   const lanes = {lane1, laneOffgrid, lane2, lane3};
 
@@ -841,7 +861,7 @@
     }
     updateSky();
     const power = solarPowerAt(state.t);
-    const availableKW = power*3.0;
+    const availableKW = power*10.0;
 
     document.getElementById('lane1loss').textContent = power>0.02 ? '~5%' : '—';
     document.getElementById('laneOffgridloss').textContent = '~24%';
@@ -850,7 +870,7 @@
 
     const gEl = lane3.config.nodes.find(n=>n.icon==='gauge').gaugeEl;
     gEl.num.textContent = availableKW.toFixed(1)+' kW';
-    const barW = Math.max(2, (availableKW/3.0)*(gEl.w-32));
+    const barW = Math.max(2, (availableKW/10.0)*(gEl.w-32));
     gEl.bar.setAttribute('width', barW);
 
     state.battery += (power>0.1 ? (power*0.06) : -0.02) * dt;
